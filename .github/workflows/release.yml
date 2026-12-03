@@ -1,0 +1,113 @@
+name: Release
+
+# Push a tag like v0.1.0 to build every installer and publish a GitHub Release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  check-version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        name: Tag must match portguard.__version__
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          CODE=$(python -c "import re;print(re.search(r'__version__ = \"(.+?)\"', open('portguard/__init__.py').read()).group(1))")
+          test "$TAG" = "$CODE" || { echo "tag $TAG != __version__ $CODE"; exit 1; }
+          echo "version=$TAG" >> "$GITHUB_OUTPUT"
+
+  windows:
+    needs: check-version
+    runs-on: windows-latest
+    env:
+      VERSION: ${{ needs.check-version.outputs.version }}
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+      - run: python tools/build_assets.py
+      - run: python tools/build_translations.py
+      - run: pyinstaller packaging/portguard.spec --noconfirm
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+      - name: Build installer
+        run: iscc /DAppVersion=$env:VERSION packaging\windows\portguard.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/PortGuard-Setup-*.exe
+
+  linux:
+    needs: check-version
+    # Oldest supported runner -> oldest glibc -> binaries run on more distributions.
+    runs-on: ubuntu-22.04
+    env:
+      VERSION: ${{ needs.check-version.outputs.version }}
+      QT_QPA_PLATFORM: offscreen
+      NFPM_VERSION: "2.41.1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: System packages
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libxkbcommon0 libgl1 libfuse2 file
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+      - run: python tools/build_assets.py
+      - run: python tools/build_translations.py
+      - run: pyinstaller packaging/portguard.spec --noconfirm
+      - name: Install nfpm
+        run: |
+          curl -fsSL -o nfpm.deb "https://github.com/goreleaser/nfpm/releases/download/v${NFPM_VERSION}/nfpm_${NFPM_VERSION}_amd64.deb"
+          sudo dpkg -i nfpm.deb
+      - name: Build .deb and .rpm
+        run: |
+          nfpm pkg --config packaging/linux/nfpm.yaml --packager deb --target dist/
+          nfpm pkg --config packaging/linux/nfpm.yaml --packager rpm --target dist/
+      - name: Build AppImage
+        run: |
+          curl -fsSL -o appimagetool "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage"
+          chmod +x appimagetool && sudo mv appimagetool /usr/local/bin/appimagetool
+          sh packaging/linux/build_appimage.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: |
+            dist/*.deb
+            dist/*.rpm
+            dist/*.AppImage
+
+  release:
+    needs: [check-version, windows, linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: SHA-256 checksums
+        run: cd artifacts && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: Release notes from CHANGELOG
+        run: |
+          V="${{ needs.check-version.outputs.version }}"
+          awk -v v="$V" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > notes.md
+          printf '\n\nVerify your download: see "How to verify checksums" in the README.\n' >> notes.md
+      - uses: softprops/action-gh-release@v2
+        with:
+          body_path: notes.md
+          files: artifacts/*

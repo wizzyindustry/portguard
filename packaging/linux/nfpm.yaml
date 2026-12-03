@@ -1,0 +1,55 @@
+# Builds the .deb and .rpm packages from the PyInstaller output in dist/portguard.
+# Run from the repository root:
+#   VERSION=0.1.0 nfpm pkg --config packaging/linux/nfpm.yaml --packager deb --target dist/
+name: portguard
+arch: amd64
+platform: linux
+version: ${VERSION}
+section: admin
+priority: optional
+maintainer: PortGuard contributors <portguard@users.noreply.github.com>
+description: |
+  Lock and unlock USB storage through a simple graphical interface.
+  Blocks flash drives and external disks while keyboards, mice and
+  other devices keep working. Uses USBGuard when available, otherwise
+  a kernel-module blacklist. Every change is reversible.
+vendor: PortGuard
+homepage: https://github.com/portguard/portguard
+license: GPL-3.0-or-later
+
+contents:
+  - src: ./dist/portguard/
+    dst: /opt/portguard/
+    type: tree
+  - src: /opt/portguard/portguard
+    dst: /usr/bin/portguard
+    type: symlink
+  - src: ./packaging/linux/portguard-helper
+    dst: /usr/libexec/portguard/portguard-helper
+    file_info:
+      mode: 0755
+  - src: ./packaging/linux/org.portguard.manage.policy
+    dst: /usr/share/polkit-1/actions/org.portguard.manage.policy
+    file_info:
+      mode: 0644
+  - src: ./packaging/linux/org.portguard.PortGuard.desktop
+    dst: /usr/share/applications/org.portguard.PortGuard.desktop
+  - src: ./packaging/icons/portguard.svg
+    dst: /usr/share/icons/hicolor/scalable/apps/portguard.svg
+  - src: ./packaging/icons/portguard-256.png
+    dst: /usr/share/icons/hicolor/256x256/apps/portguard.png
+
+scripts:
+  postinstall: ./packaging/linux/postinstall.sh
+  preremove: ./packaging/linux/preremove.sh
+
+recommends:
+  - usbguard
+
+overrides:
+  deb:
+    depends:
+      - pkexec | policykit-1
+  rpm:
+    depends:
+      - polkit

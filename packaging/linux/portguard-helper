@@ -1,0 +1,5 @@
+#!/bin/sh
+# PortGuard privileged helper launcher, started by pkexec (see the polkit policy
+# org.portguard.manage). It only forwards the fixed verbs to the helper, which
+# validates every argument itself. See docs/HOW_IT_WORKS.md.
+exec /opt/portguard/portguard --helper "$@"

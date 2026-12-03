@@ -1,0 +1,49 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! **Security problems:** please do not use this form. See SECURITY.md.
+  - type: input
+    id: version
+    attributes:
+      label: PortGuard version
+      placeholder: "0.1.0 (shown in the bottom bar of the window)"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: [Windows 11, Windows 10, Ubuntu / Debian, Fedora / RHEL, Arch, Other Linux]
+    validations:
+      required: true
+  - type: input
+    id: osdetail
+    attributes:
+      label: OS version / distribution details
+      placeholder: "e.g. Ubuntu 24.04, USBGuard installed: yes"
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install PortGuard?
+      options: [Windows installer, .deb, .rpm, AppImage, From source]
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Click Lock\n2. Plug in a flash drive\n3. ..."
+  - type: textarea
+    id: details
+    attributes:
+      label: Technical details
+      description: Status tab → Technical details, and the relevant lines from the Activity tab. Remove anything private.
+      render: text

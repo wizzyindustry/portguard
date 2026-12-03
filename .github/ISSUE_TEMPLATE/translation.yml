@@ -1,0 +1,16 @@
+name: Translation
+description: Offer or fix a translation
+labels: [translation]
+body:
+  - type: input
+    id: lang
+    attributes:
+      label: Language
+      placeholder: "e.g. French (fr)"
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: New translation, or which strings are wrong? See "Adding a language" in CONTRIBUTING.md.

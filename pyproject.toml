@@ -1,0 +1,64 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "portguard"
+dynamic = ["version"]
+description = "Lock and unlock USB storage on Windows and Linux through a simple GUI"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "GPL-3.0-or-later" }
+authors = [{ name = "PortGuard contributors" }]
+dependencies = [
+    "PySide6-Essentials>=6.6",  # QtCore, QtGui, QtWidgets, QtSvg + lupdate/lrelease; no WebEngine
+    "argon2-cffi>=23.1",
+    "wmi>=1.5.1; sys_platform == 'win32'",
+    "pywin32>=306; sys_platform == 'win32'",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11", "pyinstaller>=6.10"]
+
+[project.scripts]
+portguard-helper = "portguard.helper.cli:main"
+
+[project.gui-scripts]
+portguard = "portguard.app.main:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "portguard.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["portguard*"]
+
+[tool.setuptools.package-data]
+"portguard.app" = ["resources/icons/*.svg", "i18n/*.qm"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM"]
+ignore = [
+    "S603",  # subprocess without shell: that is exactly what we do, with fixed argv
+    "S607",  # partial executable paths (systemctl, modprobe...) are resolved by PATH on purpose
+    "S110",  # best-effort cleanup steps deliberately ignore errors
+    "SIM105",  # try/except/pass is clearer than contextlib.suppress for reviewers
+    "SIM112",  # Windows env vars (ProgramData, SystemDrive) are spelled this way
+    "UP042",  # str+Enum keeps JSON serialisation simple
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106", "S108"]
+
+[tool.mypy]
+python_version = "3.11"
+files = ["portguard"]
+ignore_missing_imports = true
+warn_unused_ignores = false
+check_untyped_defs = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

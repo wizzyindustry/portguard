@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!--
+  polkit action used by PortGuard. The GUI runs `pkexec /usr/libexec/portguard/portguard-helper`;
+  polkit matches that exact path and asks for an administrator password (auth_admin).
+  Installed to /usr/share/polkit-1/actions/org.portguard.manage.policy
+-->
+<policyconfig>
+  <vendor>PortGuard</vendor>
+  <vendor_url>https://github.com/portguard/portguard</vendor_url>
+  <icon_name>portguard</icon_name>
+
+  <action id="org.portguard.manage">
+    <description>Change USB storage protection</description>
+    <description xml:lang="sw">Badilisha ulinzi wa hifadhi ya USB</description>
+    <message>Authentication is required to change USB storage protection (PortGuard)</message>
+    <message xml:lang="sw">Uthibitisho unahitajika ili kubadilisha ulinzi wa hifadhi ya USB (PortGuard)</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/portguard/portguard-helper</annotate>
+  </action>
+</policyconfig>

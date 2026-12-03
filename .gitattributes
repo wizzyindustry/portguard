@@ -1,0 +1,10 @@
+# Store and check out text files with LF everywhere: shell scripts, the polkit
+# policy and .desktop files break with CRLF line endings.
+* text=auto eol=lf
+
+*.bat text eol=crlf
+*.iss text eol=crlf
+
+*.png binary
+*.ico binary
+*.qm  binary

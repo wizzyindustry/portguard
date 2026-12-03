@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=PortGuard
+GenericName=USB Lock
+GenericName[sw]=Kufuli ya USB
+Comment=Lock and unlock USB storage
+Comment[sw]=Funga na fungua hifadhi ya USB
+Exec=portguard
+Icon=portguard
+Terminal=false
+Categories=System;Security;Utility;
+Keywords=usb;lock;security;flash;drive;storage;
+StartupNotify=true
+StartupWMClass=PortGuard

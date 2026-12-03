@@ -5,7 +5,7 @@ Packaging files (Inno Setup script, polkit policy, .desktop file, nfpm config)
 repeat a few of these values; docs/RENAMING.md lists every place to change.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 APP_NAME = "PortGuard"
 APP_SLUG = "portguard"  # lowercase id for files, folders, packages

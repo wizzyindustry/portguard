@@ -6,6 +6,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-03
+
 ### Added
 
 - README: step-by-step Windows install pictures from a real Windows 11 install, and a
@@ -52,5 +54,6 @@ First public version.
   GitHub Actions with SHA-256 checksums.
 - Documentation: README, HOW_IT_WORKS, manual test plan, contributing and security policy.
 
-[Unreleased]: https://github.com/wizzyindustry/portguard/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/wizzyindustry/portguard/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/wizzyindustry/portguard/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/wizzyindustry/portguard/releases/tag/v0.1.0

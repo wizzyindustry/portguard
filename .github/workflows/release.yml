@@ -43,7 +43,7 @@ jobs:
         run: choco install innosetup -y --no-progress
       - name: Build installer
         run: iscc /DAppVersion=$env:VERSION packaging\windows\portguard.iss
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: windows
           path: dist/PortGuard-Setup-*.exe
@@ -81,7 +81,7 @@ jobs:
           curl -fsSL -o appimagetool "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage"
           chmod +x appimagetool && sudo mv appimagetool /usr/local/bin/appimagetool
           sh packaging/linux/build_appimage.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: linux
           path: |

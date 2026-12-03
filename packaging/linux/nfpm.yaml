@@ -14,7 +14,7 @@ description: |
   other devices keep working. Uses USBGuard when available, otherwise
   a kernel-module blacklist. Every change is reversible.
 vendor: PortGuard
-homepage: https://github.com/portguard/portguard
+homepage: https://github.com/wizzyindustry/portguard
 license: GPL-3.0-or-later
 
 contents:

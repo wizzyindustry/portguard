@@ -31,5 +31,5 @@ First public version.
   GitHub Actions with SHA-256 checksums.
 - Documentation: README, HOW_IT_WORKS, manual test plan, contributing and security policy.
 
-[Unreleased]: https://github.com/portguard/portguard/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/portguard/portguard/releases/tag/v0.1.0
+[Unreleased]: https://github.com/wizzyindustry/portguard/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/wizzyindustry/portguard/releases/tag/v0.1.0

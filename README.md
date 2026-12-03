@@ -59,7 +59,7 @@ simulated system.)
 
 ## Download
 
-Go to the [**Releases page**](https://github.com/portguard/portguard/releases/latest) and
+Go to the [**Releases page**](https://github.com/wizzyindustry/portguard/releases/latest) and
 download **one** file:
 
 | Your computer | File to download |
@@ -292,7 +292,7 @@ Choices made while building v0.1, so they are visible and easy to revisit:
 Requirements: Python 3.11+.
 
 ```sh
-git clone https://github.com/portguard/portguard.git
+git clone https://github.com/wizzyindustry/portguard.git
 cd portguard
 python -m venv .venv
 . .venv/bin/activate            # Windows: .venv\Scripts\activate

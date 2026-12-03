@@ -8,7 +8,7 @@
 -->
 <policyconfig>
   <vendor>PortGuard</vendor>
-  <vendor_url>https://github.com/portguard/portguard</vendor_url>
+  <vendor_url>https://github.com/wizzyindustry/portguard</vendor_url>
   <icon_name>portguard</icon_name>
 
   <action id="org.portguard.manage">

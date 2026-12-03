@@ -356,6 +356,7 @@ class SettingsPage(QWidget):
     restoreRequested = Signal()
     installUsbguardRequested = Signal()
     checkUpdatesRequested = Signal()
+    autoUpdatesChanged = Signal(bool)
     languageChanged = Signal()
     autostartChanged = Signal(bool)
 
@@ -400,8 +401,13 @@ class SettingsPage(QWidget):
         self.notify.toggled.connect(lambda v: setattr(p, "notify", v))
         gl.addWidget(self.notify)
         lang_row = QHBoxLayout()
-        lang_row.addWidget(QLabel(self.tr("Language:")))
+        lang_label = QLabel(self.tr("Language:"))
+        lang_row.addWidget(lang_label)
         self.lang = QComboBox()
+        # Without these, Windows accessibility tools announce the box as "General"
+        # (the group title) instead of "Language".
+        lang_label.setBuddy(self.lang)
+        self.lang.setAccessibleName(lang_label.text().rstrip(":"))
         self.lang.addItem(self.tr("System default"), "system")
         self.lang.addItem("English", "en")
         self.lang.addItem("Kiswahili", "sw")
@@ -433,20 +439,42 @@ class SettingsPage(QWidget):
         lay.addWidget(self.ug_box)
 
         upd = QGroupBox(self.tr("Updates"))
-        ud = QHBoxLayout(upd)
+        ud = QVBoxLayout(upd)
+        row = QHBoxLayout()
         self.upd_enabled = QCheckBox(self.tr("Allow checking GitHub for new versions"))
         self.upd_enabled.setChecked(p.update_check)
         self.upd_button = QPushButton(self.tr("Check now"))
-        self.upd_button.setEnabled(p.update_check)
+        row.addWidget(self.upd_enabled, 1)
+        row.addWidget(self.upd_button)
+        ud.addLayout(row)
+        self.upd_auto = QCheckBox(self.tr("Check automatically and notify me when a new "
+                                          "version is out"))
+        self.upd_auto.setChecked(p.update_auto)
+        ud.addWidget(self.upd_auto)
+        upd_note = QLabel(self.tr("PortGuard only contacts GitHub when this is allowed, at "
+                                  "most once a day for automatic checks. No personal "
+                                  "information is sent."))
+        upd_note.setWordWrap(True)
+        ud.addWidget(upd_note)
+
+        def sync_updates() -> None:
+            allowed = self.upd_enabled.isChecked()
+            self.upd_button.setEnabled(allowed)
+            self.upd_auto.setEnabled(allowed)
 
         def toggle_updates(v: bool) -> None:
             p.update_check = v
-            self.upd_button.setEnabled(v)
+            sync_updates()
+            self.autoUpdatesChanged.emit(v and p.update_auto)
+
+        def toggle_auto(v: bool) -> None:
+            p.update_auto = v
+            self.autoUpdatesChanged.emit(v and p.update_check)
 
         self.upd_enabled.toggled.connect(toggle_updates)
+        self.upd_auto.toggled.connect(toggle_auto)
         self.upd_button.clicked.connect(self.checkUpdatesRequested)
-        ud.addWidget(self.upd_enabled, 1)
-        ud.addWidget(self.upd_button)
+        sync_updates()
         lay.addWidget(upd)
         lay.addStretch()
         self._mode_clicked(self.mode_group.checkedId(), save=False)

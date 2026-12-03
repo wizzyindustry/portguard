@@ -6,6 +6,27 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- README: step-by-step Windows install pictures from a real Windows 11 install, and a
+  troubleshooting section for "Error 4551" (Smart App Control blocking the unsigned
+  installer), also linked from the FAQ and Limitations.
+- Manual test plan: Smart App Control check (A2b).
+- New update window: shows "Checking…", then one clear result: new version available
+  (with what's new and a **Download from GitHub** button), up to date, no internet
+  connection (with **Try again**), or no public release found (with **Open releases page**).
+- Optional automatic update notifications: "Check automatically and notify me when a new
+  version is out" checks at most about once a day and shows a tray notification once per
+  new version. Off by default, like all network access.
+
+### Fixed
+
+- Settings: the language drop-down is announced as "Language" by screen readers
+  (it was announced as "General").
+- "Check now" showed a raw "HTTP Error 404: Not Found" when GitHub had no public release
+  (for example while the repository is private). It now explains what happened.
+- README / test plan: correct `.rpm` file name (`portguard-x.y.z-1.x86_64.rpm`).
+
 ## [0.1.0] - 2026-12-03
 
 First public version.

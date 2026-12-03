@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import time
 from collections.abc import Callable
 from typing import Any
 
-from PySide6.QtCore import QUrl
-from PySide6.QtGui import QAction, QCloseEvent, QDesktopServices
+from PySide6.QtCore import QTimer
+from PySide6.QtGui import QAction, QCloseEvent
 from PySide6.QtWidgets import (
     QApplication,
     QInputDialog,
@@ -20,12 +21,16 @@ from PySide6.QtWidgets import (
 from .. import APP_NAME, __version__
 from ..core.backend import LockState, Status, UsbDevice
 from ..core.policy import needs_password
-from . import autostart, messages
+from . import autostart, messages, updates
 from .controller import Controller
 from .dialogs import ExplainerDialog, PasswordDialog, ReconcileDialog
 from .pages import ActivityPage, DevicesPage, SettingsPage, StatusPage, icon
-from .updates import check_latest
+from .update_dialog import UpdateDialog
 from .workers import run_async
+
+AUTO_CHECK_INTERVAL = 20 * 3600  # seconds between automatic update checks (~daily)
+AUTO_CHECK_TIMER_MS = 3600 * 1000  # how often to see whether a check is due
+AUTO_CHECK_FIRST_MS = 20 * 1000  # first look shortly after start, not during it
 
 LOCK_ACTION = {"storage": ("lock", "storage"), "read_only": ("readonly-on", None),
                "all": ("lock", "all")}
@@ -71,6 +76,7 @@ class MainWindow(QMainWindow):
         st.restoreRequested.connect(self.restore_original)
         st.installUsbguardRequested.connect(self.install_usbguard)
         st.checkUpdatesRequested.connect(self.check_updates)
+        st.autoUpdatesChanged.connect(lambda on: on and self.auto_update_check())
         st.languageChanged.connect(lambda: QMessageBox.information(
             self, APP_NAME, self.tr("The new language is used after PortGuard restarts.")))
         st.autostartChanged.connect(self._set_autostart)
@@ -79,7 +85,12 @@ class MainWindow(QMainWindow):
         ctrl.busyChanged.connect(lambda _b: self._on_status(ctrl.status))
         ctrl.blockedDevice.connect(self._on_blocked_device)
 
+        self._pending_update: updates.UpdateInfo | None = None
         self._make_tray()
+        self._update_timer = QTimer(self)
+        self._update_timer.timeout.connect(self.auto_update_check)
+        self._update_timer.start(AUTO_CHECK_TIMER_MS)
+        QTimer.singleShot(AUTO_CHECK_FIRST_MS, self.auto_update_check)
         ctrl.refresh_status(self._after_first_status)
         ctrl.refresh_devices()
 
@@ -106,6 +117,7 @@ class MainWindow(QMainWindow):
         quit_action.triggered.connect(self.quit)
         menu.addAction(quit_action)
         self.tray.setContextMenu(menu)
+        self.tray.messageClicked.connect(self._tray_message_clicked)
         self.tray.activated.connect(
             lambda reason: self.show_normal()
             if reason == QSystemTrayIcon.ActivationReason.Trigger else None)
@@ -296,22 +308,50 @@ class MainWindow(QMainWindow):
         self.run_action("install-usbguard", then=lambda _r: QMessageBox.information(
             self, APP_NAME, self.tr("USBGuard was installed.")))
 
-    def check_updates(self) -> None:
-        def done(info: Any) -> None:
-            if info.newer:
-                if QMessageBox.question(self, APP_NAME, self.tr(
-                        "Version {0} is available. Open the download page?").format(
-                        info.latest)) == QMessageBox.StandardButton.Yes:
-                    QDesktopServices.openUrl(QUrl(info.url))
-            else:
-                QMessageBox.information(self, APP_NAME,
-                                        self.tr("You have the latest version."))
+    def check_updates(self, info: updates.UpdateInfo | None = None) -> None:
+        """Open the update window (it checks GitHub itself unless `info` is given)."""
+        if info is None and not self.ctrl.prefs.update_check:
+            return  # network access is only allowed after the user opted in
+        UpdateDialog(self, info=info).exec()
 
-        def failed(exc: Exception) -> None:
-            QMessageBox.warning(self, APP_NAME, self.tr("Could not check for updates: {0}")
-                                .format(exc))
+    def auto_update_check(self, *, now: float | None = None,
+                          checker: Callable[[], updates.UpdateInfo] = updates.check_latest
+                          ) -> bool:
+        """Background check, at most about once a day, only if the user allowed it.
 
-        run_async(check_latest, done, failed)
+        Errors (offline, etc.) are silent: the user did not ask for this check.
+        Returns True when a check was started."""
+        prefs = self.ctrl.prefs
+        if not (prefs.update_check and prefs.update_auto):
+            return False
+        now = time.time() if now is None else now
+        if now - prefs.last_update_check < AUTO_CHECK_INTERVAL:
+            return False
+        prefs.last_update_check = now
+        run_async(checker, self._auto_update_result, lambda _exc: None)
+        return True
+
+    def _auto_update_result(self, info: updates.UpdateInfo) -> None:
+        prefs = self.ctrl.prefs
+        if not info.newer or info.latest == prefs.notified_version:
+            return  # nothing new, or the user was already told about this version
+        prefs.notified_version = info.latest
+        self._pending_update = info
+        self.statusBar().showMessage(
+            self.tr("PortGuard {0} is available. Open Settings → Check now to download it.")
+            .format(info.latest))
+        # Never pop up an unrequested window: without a tray the status bar is enough.
+        if self.tray:
+            self.tray.showMessage(
+                self.tr("PortGuard {0} is available").format(info.latest),
+                self.tr("A new version of PortGuard is out. Click here to see what is new "
+                        "and download it."))
+
+    def _tray_message_clicked(self) -> None:
+        if self._pending_update is not None:
+            info, self._pending_update = self._pending_update, None
+            self.show_normal()
+            self.check_updates(info)
 
     def _set_autostart(self, enabled: bool) -> None:
         try:

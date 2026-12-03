@@ -13,7 +13,12 @@ LANGUAGES = ("system", "en", "sw")
 
 class Prefs:
     def __init__(self) -> None:
-        self.s = QSettings(ORG_NAME, APP_NAME)
+        # Use the *default* format explicitly: QSettings(org, app) always uses the native
+        # store (the registry on Windows) and would ignore a test's or the screenshot
+        # tool's redirection to a temporary INI file, overwriting the user's real
+        # preferences. In normal use the default format is the native one.
+        self.s = QSettings(QSettings.defaultFormat(), QSettings.Scope.UserScope,
+                           ORG_NAME, APP_NAME)
 
     def _bool(self, key: str, default: bool) -> bool:
         v = self.s.value(key, default)
@@ -52,6 +57,35 @@ class Prefs:
     @update_check.setter
     def update_check(self, v: bool) -> None:
         self.s.setValue("update_check", bool(v))
+
+    @property
+    def update_auto(self) -> bool:
+        """Check automatically (about once a day) and notify. Needs update_check too."""
+        return self._bool("update_auto", False)
+
+    @update_auto.setter
+    def update_auto(self, v: bool) -> None:
+        self.s.setValue("update_auto", bool(v))
+
+    @property
+    def last_update_check(self) -> float:
+        try:
+            return float(str(self.s.value("last_update_check", 0) or 0))
+        except (TypeError, ValueError):
+            return 0.0
+
+    @last_update_check.setter
+    def last_update_check(self, v: float) -> None:
+        self.s.setValue("last_update_check", float(v))
+
+    @property
+    def notified_version(self) -> str:
+        """Newest version the user was already told about (each version is announced once)."""
+        return str(self.s.value("notified_version", "") or "")
+
+    @notified_version.setter
+    def notified_version(self, v: str) -> None:
+        self.s.setValue("notified_version", v)
 
     @property
     def explainer_seen(self) -> bool:

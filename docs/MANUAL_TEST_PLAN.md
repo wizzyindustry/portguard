@@ -23,7 +23,8 @@ Version: ______   OS: ________________   USBGuard: yes / no   Tester: ______   D
 | # | Step | Expected | Result |
 |---|---|---|---|
 | A1 | Download the installer from GitHub Releases and verify its SHA-256 against `SHA256SUMS.txt` | Checksums match | |
-| A2 | Install (Windows: `PortGuard-Setup-x.y.z.exe`; Ubuntu: `sudo apt install ./portguard_x.y.z_amd64.deb`; Fedora: `sudo dnf install ./portguard-x.y.z.x86_64.rpm`) | Installs without errors; PortGuard appears in the Start menu / app grid | |
+| A2 | Install (Windows: `PortGuard-Setup-x.y.z.exe`; Ubuntu: `sudo apt install ./portguard_x.y.z_amd64.deb`; Fedora: `sudo dnf install ./portguard-x.y.z-1.x86_64.rpm`) | Installs without errors; PortGuard appears in the Start menu / app grid | |
+| A2b | Windows 11 with **Smart App Control on** (Windows Security → App & browser control → Smart App Control) | Note what happens. Unsigned builds show *Error 4551*; follow README → "If Windows blocks the installer" and record which step worked. Never switch Smart App Control off for the test | |
 | A3 | Start PortGuard as a **normal user** | Window opens, status shows **UNLOCKED** with a green open-padlock icon. No admin prompt at start. | |
 | A4 | AppImage only: `chmod +x` and run it | Same as A3 | |
 
@@ -118,7 +119,9 @@ Version: ______   OS: ________________   USBGuard: yes / no   Tester: ______   D
 | I6 | Settings → Language → Kiswahili, restart | UI is in Kiswahili | |
 | I7 | Activity → Export to CSV | CSV opens in a spreadsheet with time/event/user columns | |
 | I8 | Settings → Check for updates **off** (default): watch the network (Resource Monitor / `ss -tp`) | PortGuard makes **no** network connections | |
-| I9 | Turn update checks on, click Check now | Shows "latest version" or offers the download page | |
+| I9 | Turn update checks on, click **Check now** | Update window opens: "A new version is available" (with what's new and **Download from GitHub**) or "You're up to date". While the repository is private: "No release information found" with **Open releases page**. Never a raw "HTTP Error" | |
+| I9b | Disconnect from the internet (Wi-Fi off), click **Check now** | "No internet connection" with **Try again**; after reconnecting, Try again works | |
+| I9c | Tick **Check automatically and notify me**, set `last_update_check` to 0 (or wait a day) with an older version installed | Within a minute a tray notification "PortGuard x.y.z is available"; clicking it opens the update window. It is not shown again for the same version | |
 
 ## J. Password recovery and restore
 

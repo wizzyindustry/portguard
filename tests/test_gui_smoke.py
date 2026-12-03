@@ -126,8 +126,19 @@ def test_main_window_builds_and_reflects_status(app, ctrl):
     assert w.status_page.headline.text() == messages.state_headline("storage_locked")
     assert w.status_page.toggle.text() == "Unlock USB storage"
     assert not w.settings_page.r_all.isEnabled()  # block-all is Linux-only
+    assert w.settings_page.lang.accessibleName() == "Language"  # not the group title
     assert "Linux only" in w.devices_page.note.text()
     w.close()
+
+
+def test_prefs_never_touch_real_user_settings(app, tmp_path):
+    """Regression: Prefs must follow the test's redirection, not the real registry."""
+    from portguard.app.prefs import Prefs
+
+    p = Prefs()
+    assert p.s.format() == QSettings.Format.IniFormat
+    assert "PortGuardTest" not in p.s.fileName()  # uses the app's own names...
+    assert p.s.fileName().endswith(".ini")  # ...inside the test's temporary folder
 
 
 def test_dialogs_validate_passwords(app):

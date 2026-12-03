@@ -25,6 +25,7 @@ system mechanisms in a simple window with a password, clear status and a safe un
 - [Screenshots](#screenshots)
 - [Download](#download)
 - [Install](#install): [Windows](#windows) · [Ubuntu / Debian](#ubuntu--debian) · [Fedora / RHEL](#fedora--rhel) · [Arch](#arch-linux) · [AppImage](#appimage-any-distribution)
+  - [If Windows blocks the installer (Error 4551)](#if-windows-blocks-the-installer)
 - [How to verify your download](#how-to-verify-your-download-checksums)
 - [Using PortGuard](#using-portguard)
 - [FAQ](#faq)
@@ -54,8 +55,7 @@ The status is shown with **text and an icon shape** (closed padlock, open padloc
 not only with colour. (Screenshots are generated with `python tools/screenshots.py` from a
 simulated system.)
 
-> **Step-by-step installer pictures** (UAC prompt, SmartScreen, Ubuntu Software) will be
-> added from the first real release build, because they show the actual installer windows.
+Step-by-step pictures from a real Windows 11 install are in [Install → Windows](#windows).
 
 ## Download
 
@@ -66,7 +66,7 @@ download **one** file:
 |---|---|
 | Windows 10 / 11 (64-bit) | `PortGuard-Setup-x.y.z.exe` |
 | Ubuntu, Debian, Linux Mint, Pop!_OS | `portguard_x.y.z_amd64.deb` |
-| Fedora, RHEL, Rocky, Alma, openSUSE | `portguard-x.y.z.x86_64.rpm` |
+| Fedora, RHEL, Rocky, Alma, openSUSE | `portguard-x.y.z-1.x86_64.rpm` |
 | Arch, or any other distribution | `PortGuard-x.y.z-x86_64.AppImage` |
 
 Not sure which Linux you have? Open a terminal and type `cat /etc/os-release`.
@@ -75,15 +75,79 @@ Not sure which Linux you have? Open a terminal and type `cat /etc/os-release`.
 
 ### Windows
 
-1. Double-click `PortGuard-Setup-x.y.z.exe`.
-2. Windows may show **"Windows protected your PC"** (SmartScreen), because new open-source
-   apps are not yet known to Microsoft. Click **More info → Run anyway**. You can
-   [verify the file](#how-to-verify-your-download-checksums) first if you like.
-3. Click **Yes** when Windows asks whether the installer may make changes.
-4. Follow the steps (Next → Install → Finish). PortGuard opens at the end.
+These pictures are from a real install on Windows 11.
+
+**1. Run the installer.** Double-click `PortGuard-Setup-x.y.z.exe` in your Downloads
+folder. If Windows shows a blue **"Windows protected your PC"** box (SmartScreen), click
+**More info → Run anyway**. If you get **"Error 4551"** instead, see
+[If Windows blocks the installer](#if-windows-blocks-the-installer) below.
+
+**2. Allow changes.** Click **Yes** when Windows asks whether the app may make changes to
+your device.
+
+**3. Accept the license** and click **Next**, then **Next** (keep the suggested folder),
+**Next** again, then **Install** and **Finish**. PortGuard opens at the end.
+
+![The PortGuard installer showing the license agreement page with "I accept the agreement" selected](docs/images/install/installer-license.png)
+
+**4. Lock.** Click **Lock USB storage**. The first time, PortGuard asks you to create a
+password (at least 6 characters) and shows a short page explaining what will be blocked.
+Click **Lock now** and approve the Windows permission prompt. The status turns red. Unplug
+and reconnect any flash drive that was already plugged in: it no longer appears in File
+Explorer, and PortGuard shows a "USB device blocked" notification.
+
+![PortGuard on Windows 11 showing "USB storage is LOCKED", with the technical details listing the active settings](docs/images/install/windows-locked.png)
+
+**5. Unlock.** Click **Unlock USB storage**, type your PortGuard password, click **OK**
+and approve the permission prompt. The status turns green and flash drives work again.
+
+![The "PortGuard password" box asking for the password to unlock](docs/images/install/windows-unlock-password.png)
+
+![PortGuard on Windows 11 showing "USB storage is UNLOCKED"](docs/images/install/windows-unlocked.png)
+
+Closing the window keeps PortGuard in the system tray. The lock stays active even if you
+quit PortGuard:
+
+![Windows notification: "PortGuard is still running in the system tray. The USB lock stays active even if you quit PortGuard."](docs/images/install/windows-tray-notice.png)
 
 To uninstall: **Settings → Apps → Installed apps → PortGuard → Uninstall**. Your USB
 settings are restored automatically.
+
+#### If Windows blocks the installer
+
+On many Windows 11 computers, **Smart App Control** is switched on. It blocks programs
+that are not digitally signed and are new to Microsoft. PortGuard's installer is not
+signed yet, so you may see this:
+
+![Error box: "Unable to execute file in the temporary directory. Setup aborted. Error 4551: An Application Control policy has blocked this file."](docs/images/install/smart-app-control-error.png)
+
+This does **not** mean the file is broken or dangerous: Windows simply doesn't know it yet.
+Try these steps in order:
+
+1. **Check that the file is genuine.** Follow
+   [How to verify your download](#how-to-verify-your-download-checksums). Only continue if
+   the fingerprint matches. If it doesn't, delete the file and download it again from the
+   official Releases page.
+2. **Remove the "downloaded from the internet" mark**, then run the installer again.
+   Either right-click the file → **Properties** → tick **Unblock** at the bottom → **OK**,
+   or run this in PowerShell:
+   ```powershell
+   Unblock-File "$env:USERPROFILE\Downloads\PortGuard-Setup-0.1.0.exe"
+   ```
+   (Change the version number to match your file.)
+3. **If it is still blocked**, Smart App Control is refusing all unsigned programs on your
+   PC. Your options:
+   - wait for a signed release (signing is planned; watch the Releases page), or
+   - run PortGuard from source code, which Smart App Control allows because Python itself is
+     signed (see [Building from source](#building-from-source)), or
+   - ask whoever manages the PC (an organisation's **Application Control / WDAC** policy
+     shows the same error and only IT can change it).
+
+> ⚠️ **Do not switch Smart App Control off just to install PortGuard.** Once it is off,
+> Windows only lets you turn it back on by resetting or reinstalling Windows.
+
+**"Windows protected your PC" (SmartScreen)** is a different, milder warning. After checking
+the fingerprint, click **More info → Run anyway**.
 
 ### Ubuntu / Debian
 
@@ -180,7 +244,23 @@ Compare the long string with the one in `SHA256SUMS.txt`. It must match exactly.
   **Export to CSV** for a spreadsheet.
 - **Settings:** lock mode (storage only / read-only / advanced), start at sign-in,
   notifications, language (English, Kiswahili), password change and recovery, restore
-  original settings, optional update check.
+  original settings, updates (see below).
+
+**Updates.** In **Settings → Updates**, tick **Allow checking GitHub for new versions**, then
+click **Check now**. A window tells you one of these:
+
+- **A new version is available**: shows what's new, with a **Download from GitHub** button
+  that opens the official release page. Download and run the new installer; your settings
+  and lock are kept.
+- **You're up to date**: you already have the newest version.
+- **No internet connection**: connect to the internet and click **Try again**.
+- **No release information found**: GitHub has no public release to compare with (for
+  example while the project page is private). **Open releases page** lets you look yourself.
+
+To be told automatically, also tick **Check automatically and notify me when a new version
+is out**. PortGuard then checks at most about once a day and shows a notification (once per
+new version). Click the notification to open the update window. Both options are off until
+you turn them on.
 
 Closing the window keeps PortGuard in the system tray. **The lock stays active even if
 PortGuard is closed**, because it lives in the operating system, not in the app.
@@ -194,6 +274,11 @@ mode.
 **Does it block charging?**
 No. Charging is electrical. On Linux with USBGuard, a blocked phone in *storage* mode may
 charge more slowly because it is not configured as a USB device.
+
+**The installer says "Error 4551: An Application Control policy has blocked this file".**
+That is Windows Smart App Control blocking an unsigned program. See
+[If Windows blocks the installer](#if-windows-blocks-the-installer) for what to do, and
+don't switch Smart App Control off just for this.
 
 **I forgot my PortGuard password.**
 Open **Settings → Forgot password (administrator)**. Anyone who can approve the
@@ -209,8 +294,15 @@ Something changed one of the settings (for example another program or an adminis
 Click **Repair lock**.
 
 **Does PortGuard send any data anywhere?**
-No. There is no telemetry. The only network access is the optional **Check for updates**
-button, which is off by default and only contacts the public GitHub Releases API.
+No. There is no telemetry. The only network access is the optional update check, which is
+off until you allow it in Settings. It sends one plain request to the public GitHub
+Releases API, either when you click **Check now** or, if you turned on automatic checks, at
+most about once a day. No personal information is included.
+
+**"Check now" says "No release information found".**
+GitHub has no public release to compare with. This happens while the project's GitHub page
+is private or before the first release is published. Click **Open releases page** to look
+yourself, or try again later.
 
 **Does it work on a work/school computer?**
 It installs, but if your organisation manages the computer (domain Group Policy or
@@ -240,6 +332,8 @@ that only half works. See [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md).
 - **Malicious USB hardware** that only pretends to be a keyboard (BadUSB) is not blocked,
   because keyboards must keep working. Serial numbers of trusted drives can be faked.
 - **Booting from USB** is a BIOS/UEFI setting and is out of scope.
+- **The Windows installer is not code-signed yet**, so Smart App Control may block it
+  ([what to do](#if-windows-blocks-the-installer)) and SmartScreen may warn about it.
 
 ## How it works
 

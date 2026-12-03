@@ -9,6 +9,7 @@ that is not on this page, that is a bug. Please report it.
 - [Linux](#linux)
 - [PortGuard's own files](#portguards-own-files)
 - [The privileged helper](#the-privileged-helper)
+- [Network access (update check only)](#network-access-update-check-only)
 - [The app password](#the-app-password)
 - [Undoing everything by hand](#undoing-everything-by-hand)
 - [Limits: what PortGuard cannot do](#limits-what-portguard-cannot-do)
@@ -374,6 +375,31 @@ The answer is one JSON object, for example
 `{"ok": false, "error": "auth_failed", "attempts_left": 4}`.
 
 Every action, failed password and error is written to `audit.log`.
+
+---
+
+## Network access (update check only)
+
+PortGuard never contacts the network unless the user turns on **Settings → Updates →
+Allow checking GitHub for new versions** (off by default). Then it sends exactly one
+request:
+
+```
+GET https://api.github.com/repos/wizzyindustry/portguard/releases/latest
+Accept: application/vnd.github+json
+User-Agent: PortGuard-update-check
+```
+
+No cookies, account, device ID or other personal information is sent. It runs when the
+user clicks **Check now**, or, if **Check automatically and notify me** is also on, at most
+about once every 20 hours while PortGuard is running. Only the version number
+(`tag_name`), the release notes and the release page link are read from the answer. The
+**Download** button only ever opens a page under `https://github.com/wizzyindustry/portguard/`.
+PortGuard never downloads or installs anything by itself.
+
+The time of the last automatic check and the newest version already announced are
+stored in the user's preferences (`last_update_check`, `notified_version`), so each new
+version is announced only once.
 
 ---
 

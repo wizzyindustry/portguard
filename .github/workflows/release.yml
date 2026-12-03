@@ -107,7 +107,7 @@ jobs:
           V="${{ needs.check-version.outputs.version }}"
           awk -v v="$V" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > notes.md
           printf '\n\nVerify your download: see "How to verify checksums" in the README.\n' >> notes.md
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           body_path: notes.md
           files: artifacts/*
